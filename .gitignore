@@ -1,0 +1,5 @@
+# Only the app is published. Lab data and notes stay on this computer.
+*
+!index.html
+!README.md
+!.gitignore
