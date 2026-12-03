@@ -94,6 +94,12 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 #credit b{color:var(--text);font-weight:600}
 #credit a{color:var(--dim);text-decoration:none;border-bottom:1px solid var(--line)}
 #credit a:hover{color:var(--acc);border-color:var(--acc)}
+#logDlg{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);padding:18px;width:440px;max-width:92vw;max-height:80vh;margin:auto}
+#logDlg::backdrop{background:rgba(0,0,0,.6)}
+#logDlg h2{font-size:15px;margin:0;color:var(--acc)}
+#logDlg h3{font-size:11px;color:var(--dim);margin:14px 0 4px}
+#logDlg ul{margin:0;padding-left:18px;line-height:1.55}
+#logDlg form{display:flex;justify-content:flex-end;margin-top:16px}
 #grp i{width:12px;height:12px;flex:none;border-radius:50%;cursor:pointer;transition:transform .08s}
 #grp i:hover{transform:scale(1.25)}
 #grp i.on{outline:2px solid #fff;outline-offset:1.5px}
@@ -134,7 +140,7 @@ kbd{font:11px ui-monospace,Menlo,monospace;background:#2a2a2e;border-radius:4px;
       <span class="lb" title="Click a colour to put the selected image(s) in that group (click it again to take them out). ⌘/Ctrl-click or Shift-click thumbnails to select several. Groups feed the Statistics tab.">Sample group</span>
       <div class="dots" id="dots"></div>
     </div>
-    <div id="credit"><b>Phase</b> · by Jihyo Oh<br>Feedback &amp; Suggestions:<br><a href="mailto:jihyo55oh@gmail.com?subject=Phase%20feedback">jihyo55oh@gmail.com</a></div>
+    <div id="credit"><b>Phase</b> · by Jihyo Oh<br>Feedback &amp; Suggestions:<br><a href="mailto:jihyo55oh@gmail.com?subject=Phase%20feedback">jihyo55oh@gmail.com</a><br><a href="#" id="logLink">Update log</a></div>
   </aside>
 
   <main id="stage">
@@ -153,6 +159,20 @@ kbd{font:11px ui-monospace,Menlo,monospace;background:#2a2a2e;border-radius:4px;
   </main>
 
   <div id="stats" hidden><div id="statsBox"></div></div>
+  <!-- Update log: add new entries at the top -->
+  <dialog id="logDlg">
+    <h2>Update log</h2>
+    <h3>November 29, 2026</h3>
+    <ul>
+      <li>Phase is online: measure phase area fractions in SEM micrographs. Images never leave your computer</li>
+      <li>Opens TIFF, PNG and JPEG, and reads the scale from the file or the SEM data strip</li>
+      <li>Otsu and Triangle presets, or set the cut by hand, with 2 or 3 phases</li>
+      <li>Local contrast for images where brightness changes from grain to grain</li>
+      <li>Ignore zones and a speck filter to leave out what shouldn't be counted</li>
+      <li>Sample groups with mean ± SD, and CSV and figure export</li>
+    </ul>
+    <form method="dialog"><button class="p" autofocus>Close</button></form>
+  </dialog>
   <div id="grip" title="Drag to resize · double-click to reset"></div>
   <aside id="panel" class="off">
     <!-- the View switch sits on top like a toolbar (you flip it all the time); below it, top to bottom = the order you work in: area → calibrate → clean → threshold → result → export -->
@@ -35249,9 +35269,14 @@ $('#applyAll').onclick = ()=>{                       // copy the open image's wh
   pump(); imgs.forEach(setLabel); refresh(); toast(`These settings applied to ${imgs.length} image${imgs.length>1?'s':''}`);
 };
 
+// Update log: opens by itself on the first visit and once after new entries, otherwise from the link
+{ const dlg = $('#logDlg'), entries = String(dlg.querySelectorAll('li').length);   // grows whenever an entry is added
+  $('#logLink').onclick = e=>{ e.preventDefault(); dlg.showModal() };
+  if(localStorage.getItem('phase.seenLog') !== entries){ localStorage.setItem('phase.seenLog', entries); dlg.showModal() } }
+
 // keyboard
 addEventListener('keydown', e=>{
-  if(e.target.tagName==='INPUT' || e.metaKey || e.ctrlKey) return;
+  if(e.target.tagName==='INPUT' || e.metaKey || e.ctrlKey || $('#logDlg').open) return;
   if(!cur || tab==='stats') return;
   const k=e.key, i=imgs.indexOf(cur);
   if(k==='0') fit();
